@@ -1,0 +1,28 @@
+name: Build APK
+on:
+  push: { branches: [main, master] }
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Подготовка моделей (.blend -> GLB)
+        run: |
+          mkdir -p app/src/main/assets/models
+          cp models/*.{glb,obj,fbx,stl} app/src/main/assets/models/ 2>/dev/null || true
+          if ls models/*.blend >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y blender
+            for f in models/*.blend; do
+              blender -b "$f" --python tools/blend2glb.py -- "app/src/main/assets/models/$(basename "${f%.blend}").glb"
+            done
+          fi
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 3D-Model-Viewer-APK
+          path: app/build/outputs/apk/debug/*.apk
