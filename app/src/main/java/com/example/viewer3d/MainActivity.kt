@@ -73,11 +73,6 @@ class MainActivity : ComponentActivity() {
         if (ready) web.evaluateJavascript("window.refresh && refresh()", null)
     }
 
-    override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
-        super.onRequestPermissionsResult(code, perms, res)
-        web.evaluateJavascript("window.refresh && refresh()", null)
-    }
-
     private fun access(): Boolean =
         if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
         else checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
